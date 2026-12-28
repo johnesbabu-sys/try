@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoxLedger — Zero-Typing Voice-First Business & Field Logger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </div>
+                <div>
+                    <h1>VoxLedger</h1>
+                    <p class="tagline">Voice-First Field & Business Operations</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="resetDemoBtn" class="btn btn-secondary">Reset Demo Data</button>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="main-grid">
+            <!-- Left Column: Voice Console & Extracted Preview -->
+            <section class="console-section">
+                <!-- Hero Voice Capture Console -->
+                <div class="card console-card">
+                    <div class="card-header">
+                        <h2>Voice Capture Console</h2>
+                        <span class="status-badge" id="micStatusBadge">Ready</span>
+                    </div>
+                    <div class="mic-container">
+                        <button id="micBtn" class="mic-btn" title="Click or Hold to Speak">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                        </button>
+                        <div class="waveform" id="waveform">
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                            <span class="bar"></span>
+                        </div>
+                    </div>
+                    <p class="instruction-text" id="instructionText">Click microphone to start speaking, or try a simulation below.</p>
+                    
+                    <!-- Live Transcript Box -->
+                    <div class="transcript-box">
+                        <label>Live Transcript:</label>
+                        <div id="transcriptOutput" class="transcript-text">Your spoken words will appear here instantly...</div>
+                    </div>
+
+                    <!-- Try Live Demo Presets -->
+                    <div class="presets-container">
+                        <label>Try Live Demo Presets (Recruiters):</label>
+                        <div class="preset-buttons">
+                            <button class="btn btn-preset" data-text="Sold 5 bags of cement to Brian for 4,250, he paid 3,000 cash and owes the rest">1. Cement Sale ($4,250 / Bal)</button>
+                            <button class="btn btn-preset" data-text="Delivered 12 crates of soda to Mama Njeri shop, paid 6,000 via mobile money">2. Soda Delivery ($6,000 Paid)</button>
+                            <button class="btn btn-preset" data-text="Bought 20 liters of diesel fuel for delivery van, paid 3,600">3. Diesel Expense ($3,600)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart AI Extracted Preview Card -->
+                <div class="card preview-card" id="previewCard" style="display: none;">
+                    <div class="card-header">
+                        <h2>AI Extracted Preview</h2>
+                        <span class="badge badge-cyan">Ready to Log</span>
+                    </div>
+                    <form id="previewForm" class="preview-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Type</label>
+                                <select id="editType">
+                                    <option value="Sale">Sale</option>
+                                    <option value="Expense">Expense</option>
+                                    <option value="Delivery">Delivery</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Client / Vendor</label>
+                                <input type="text" id="editClient" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Item & Quantity</label>
+                                <input type="text" id="editItem" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Amount (Ksh)</label>
+                                <input type="number" id="editTotal" step="any" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Paid Amount (Ksh)</label>
+                                <input type="number" id="editPaid" step="any" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Balance Due (Ksh)</label>
+                                <input type="number" id="editBalance" step="any" readonly class="readonly-input">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="cancelPreviewBtn" class="btn btn-secondary">Discard</button>
+                            <button type="submit" class="btn btn-primary">Confirm & Log Entry</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Column: KPI Metrics & Ledger Dashboard -->
+            <section class="dashboard-section">
+                <!-- KPI Summary Cards -->
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <span class="kpi-label">Total Revenue</span>
+                        <h3 id="kpiRevenue" class="kpi-value font-mono">0.00</h3>
+                        <span class="kpi-sub font-mono">Sales & Deliveries</span>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="kpi-label">Total Expenses</span>
+                        <h3 id="kpiExpenses" class="kpi-value font-mono">0.00</h3>
+                        <span class="kpi-sub font-mono">Operations & Fuel</span>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="kpi-label">Pending Debts</span>
+                        <h3 id="kpiDebts" class="kpi-value amber font-mono">0.00</h3>
+                        <span class="kpi-sub font-mono">Unpaid Customer Balances</span>
+                    </div>
+                    <div class="card kpi-card">
+                        <span class="kpi-label">Entries Logged</span>
+                        <h3 id="kpiCount" class="kpi-value cyan font-mono">0</h3>
+                        <span class="kpi-sub font-mono">Total Transactions</span>
+                    </div>
+                </div>
+
+                <!-- Transaction Ledger Table -->
+                <div class="card ledger-card">
+                    <div class="ledger-header">
+                        <h2>Live Operations Ledger</h2>
+                        <div class="ledger-controls">
+                            <input type="text" id="searchInput" placeholder="Search client, item..." class="search-input">
+                            <div class="filter-tabs">
+                                <button class="filter-btn active" data-filter="all">All</button>
+                                <button class="filter-btn" data-filter="paid">Paid</button>
+                                <button class="filter-btn" data-filter="balance">Balance Due</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp / ID</th>
+                                    <th>Type</th>
+                                    <th>Client / Vendor</th>
+                                    <th>Item & Qty</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Balance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ledgerTableBody">
+                                <!-- Dynamic rows inserted via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="empty-state" style="display: none;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <p>No entries logged yet. Speak into the microphone or click a demo preset above!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card card">
+            <div class="card-header">
+                <h2>Transaction Receipt</h2>
+                <button id="closeModalBtn" class="close-btn">&times;</button>
+            </div>
+            <div class="receipt-body" id="receiptBody">
+                <!-- Receipt content populated dynamically -->
+            </div>
+            <div class="modal-actions">
+                <button id="printReceiptBtn" class="btn btn-secondary">Print / Export</button>
+                <button id="closeModalActionBtn" class="btn btn-primary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
